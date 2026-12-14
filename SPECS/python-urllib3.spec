@@ -6,7 +6,7 @@
 
 Name:           python-%{srcname}
 Version:        1.26.5
-Release:        8%{?dist}.2
+Release:        11%{?dist}
 Summary:        Python HTTP library with thread-safe connection pooling and file post
 
 License:        MIT
@@ -50,15 +50,24 @@ Patch8: CVE-2026-44431.patch
 Patch9: CVE-2026-44432.patch
 
 # CVE-2026-97689
-# Bound chunk-size line reads to prevent memory exhaustion DoS
-# Tracking bug: https://issues.redhat.com/browse/RHEL-282267
+# Bound chunk-size line reads in the chunked transfer-encoding streaming path
+# so a malicious server cannot force unbounded memory allocation.
+# Tracking bug: https://issues.redhat.com/browse/RHEL-282263
 # Upstream fix: https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed
 Patch10: CVE-2026-97689.patch
 
-# https://issues.redhat.com/browse/RHEL-282326
-# https://github.com/urllib3/urllib3/commit/b6447295fff7b38fdffc67e0df9712d60cef3cc3
-# https://github.com/urllib3/urllib3/commit/07408cec79d1856d81bb42c74a904a24fdb9e465
+# CVE-2026-97687
+# Use the proxy's own TLS policy for the handshake with a forwarding HTTPS
+# proxy, instead of the one configured for the target.
+# Tracking bug: https://issues.redhat.com/browse/RHEL-282322
+# Upstream fix: https://github.com/urllib3/urllib3/commit/b6447295fff7b38fdffc67e0df9712d60cef3cc3
+# Upstream fix: https://github.com/urllib3/urllib3/commit/07408cec79d1856d81bb42c74a904a24fdb9e465
 Patch11: CVE-2026-97687.patch
+
+# test_start_closed_socket fails since CPython gh-156793 made
+# ssl.SSLContext.wrap_bio() validate check_hostname like wrap_socket() does.
+# Upstream fix: https://github.com/urllib3/urllib3/commit/bb0b32fa70dba511aef81efb32b79ecfca80a723
+Patch12: Pass-server_hostname-in-test_start_closed_socket.patch
 
 
 %description
@@ -163,15 +172,18 @@ ln -s %{python3_sitelib}/__pycache__/six.cpython-%{python3_version_nodots}.pyc \
 
 
 %changelog
-* Tue Oct 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1.26.5-8.2
-- CVE-2026-97687 python-urllib3: urllib3: Traffic interception
-  via HTTPS proxy TLS configuration override
-Resolves: RHEL-282326
+* Wed Dec 09 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.5-11
+- Backport upstream fix for test_start_closed_socket, which fails since
+  CPython gh-156793 changed ssl.SSLContext.wrap_bio() validation
+Related: RHEL-282322
 
-* Tue Oct 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1.26.5-8.1
-- CVE-2026-97689 python-urllib3: urllib3: Denial of Service via unbounded
-  memory allocation in chunk parser
-Resolves: RHEL-282267
+* Fri Dec 04 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.5-10
+- Security fix for CVE-2026-97687
+Resolves: RHEL-282322
+
+* Fri Dec 04 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.5-9
+- Security fix for CVE-2026-97689
+Resolves: RHEL-282263
 
 * Wed Jun 03 2026 Tomáš Hrnčiar <thrnciar@redhat.com> - 1.26.5-8
 - Security fix for CVE-2026-44431 and CVE-2026-44432
