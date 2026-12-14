@@ -10,7 +10,7 @@
 
 Name:           python-urllib3
 Version:        1.26.19
-Release:        4%{?dist}.2
+Release:        7%{?dist}
 Summary:        HTTP library with thread-safe connection pooling, file post, and more
 
 # SPDX
@@ -27,6 +27,8 @@ Patch:          CVE-2026-44432.patch
 Patch:          CVE-2026-97687.patch
 # https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed
 Patch:          CVE-2026-97689.patch
+# https://github.com/urllib3/urllib3/commit/bb0b32fa70dba511aef81efb32b79ecfca80a723
+Patch:          Pass-server_hostname-in-test_start_closed_socket.patch
 
 BuildArch:      noarch
 
@@ -178,15 +180,18 @@ ignore="${ignore-} --ignore=test/test_no_ssl.py"
 
 
 %changelog
-* Thu Oct 15 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1.26.19-4.2
-- CVE-2026-97689 python3.12-urllib3: urllib3: Denial of Service via
-  unbounded memory allocation in chunk parser
-Resolves: RHEL-282258
+* Wed Dec 09 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.19-7
+- Backport upstream fix for test_start_closed_socket, which fails since
+  CPython gh-156793 changed ssl.SSLContext.wrap_bio() validation
+Related: RHEL-282318
 
-* Wed Oct 14 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1.26.19-4.1
-- CVE-2026-97687 python3.12-urllib3: urllib3: Traffic interception via HTTPS proxy TLS configuration override
-  HTTPS proxy TLS configuration override
-Resolves: RHEL-282317
+* Fri Dec 04 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.19-6
+- Security fix for CVE-2026-97689
+Resolves: RHEL-282259
+
+* Fri Dec 04 2026 Charalampos Stratakis <cstratak@redhat.com> - 1.26.19-5
+- Security fix for CVE-2026-97687
+Resolves: RHEL-282318
 
 * Wed Jun 03 2026 Tomáš Hrnčiar <thrnciar@redhat.com> - 1.26.19-4
 - Security fix for CVE-2026-44431

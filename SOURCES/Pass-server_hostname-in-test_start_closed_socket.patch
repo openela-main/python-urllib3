@@ -1,0 +1,30 @@
+From bb0b32fa70dba511aef81efb32b79ecfca80a723 Mon Sep 17 00:00:00 2001
+From: Rodrigo-Palma <email.rodrigopalma@gmail.com>
+Date: Thu, 1 Oct 2026 01:27:09 -0300
+Subject: [PATCH] Pass server_hostname in test_start_closed_socket
+
+---
+Downstream note: backported from the 2.x branch, with the context lines
+adjusted for the unannotated 1.26.x test file. CPython gh-156793 made
+ssl.SSLContext.wrap_bio() validate check_hostname the way wrap_socket()
+does, so building an SSLTransport without server_hostname raises
+ValueError before the closed socket can produce the expected OSError.
+
+ test/test_ssltransport.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/test_ssltransport.py b/test/test_ssltransport.py
+--- a/test/test_ssltransport.py
++++ b/test/test_ssltransport.py
+@@ -106,7 +106,7 @@ def test_start_closed_socket(self):
+         context = ssl.create_default_context()
+         sock.close()
+         with pytest.raises(OSError):
+-            SSLTransport(sock, context)
++            SSLTransport(sock, context, server_hostname="localhost")
+ 
+     @pytest.mark.timeout(PER_TEST_TIMEOUT)
+     def test_close_after_handshake(self):
+-- 
+2.56.1
+
